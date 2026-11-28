@@ -220,37 +220,6 @@ export async function copyImageBlobToClipboard(blob: Blob): Promise<boolean> {
   }
 }
 
-export function canShareFiles(): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
-  if (typeof navigator.canShare !== 'function') return false;
-  try {
-    const testFile = new File(['x'], 'test.png', { type: 'image/png' });
-    return navigator.canShare({ files: [testFile] });
-  } catch {
-    return false;
-  }
-}
-
-export async function shareBlobWithText(
-  blob: Blob,
-  filename: string,
-  title: string,
-  text: string
-): Promise<boolean> {
-  if (!canShareFiles()) return false;
-  try {
-    const file = new File([blob], filename, { type: 'image/png' });
-    await navigator.share({
-      title,
-      text,
-      files: [file],
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export function downloadImageBlob(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
