@@ -1,8 +1,19 @@
 import React, { useState, useEffect } from 'react';
-import { X, Trash2, Plus, Minus, ShoppingBag, Tag } from 'lucide-react';
+import { X, Trash2, Plus, Minus, ShoppingBag, Tag, Copy, Share2, Download } from 'lucide-react';
 import { OrderItem } from '../types';
 import { WhatsAppIcon } from './Icons';
-import { formatNaira, getMultiItemWhatsAppUrl } from '../utils/whatsapp';
+import {
+  formatNaira,
+  getMultiItemOrderText,
+  getMultiItemWhatsAppUrl,
+} from '../utils/whatsapp';
+import {
+  canShareFiles,
+  copyImageBlobToClipboard,
+  downloadImageBlob,
+  renderBagOrderCardBlob,
+  shareBlobWithText,
+} from '../utils/shareImage';
 import { OrientedImage } from './OrientedImage';
 
 interface BagAndCheckoutDrawerProps {
@@ -25,23 +36,9 @@ export const BagAndCheckoutDrawer: React.FC<BagAndCheckoutDrawerProps> = ({
   const [promoInput, setPromoInput] = useState('');
   const [appliedPromo, setAppliedPromo] = useState<string>('');
   const [promoError, setPromoError] = useState('');
-
-  useEffect(() => {
-    if (isOpen) {
-      setPromoError('');
-    }
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [isOpen]);
-
-  if (!isOpen) return null;
+  const [bagCardBlob, setBagCardBlob] = useState<Blob | null>(null);
+  const [photoStatus, setPhotoStatus] = useState('');
+  const supportsFileShare = canShareFiles();
 
   const subtotal = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
@@ -53,6 +50,42 @@ export const BagAndCheckoutDrawer: React.FC<BagAndCheckoutDrawerProps> = ({
   }
 
   const grandTotal = Math.max(0, subtotal - discountAmount);
+
+  useEffect(() => {
+    if (isOpen) {
+      setPromoError('');
+      setPhotoStatus('');
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen || items.length === 0) {
+      setBagCardBlob(null);
+      return;
+    }
+    let cancelled = false;
+    renderBagOrderCardBlob(items, grandTotal)
+      .then((blob) => {
+        if (!cancelled) setBagCardBlob(blob);
+      })
+      .catch(() => {
+        if (!cancelled) setBagCardBlob(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, items, grandTotal]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
 
   const handleApplyPromo = (e: React.FormEvent) => {
     e.preventDefault();
@@ -75,11 +108,37 @@ export const BagAndCheckoutDrawer: React.FC<BagAndCheckoutDrawerProps> = ({
     }
   };
 
+  const whatsappOrderText = getMultiItemOrderText(
+    items,
+    appliedPromo || undefined,
+    discountAmount
+  );
+
   const whatsappOrderUrl = getMultiItemWhatsAppUrl(
     items,
     appliedPromo || undefined,
     discountAmount
   );
+
+  const handleCopyPhoto = async () => {
+    const blob = bagCardBlob || (await renderBagOrderCardBlob(items, grandTotal).catch(() => null));
+    if (!blob) return;
+    const copied = await copyImageBlobToClipboard(blob);
+    setPhotoStatus(copied ? 'Bag photo copied! Paste in WhatsApp chat.' : 'Copy unsupported — tap Save Photo.');
+  };
+
+  const handleSharePhoto = async () => {
+    const blob = bagCardBlob || (await renderBagOrderCardBlob(items, grandTotal).catch(() => null));
+    if (!blob) return;
+    await shareBlobWithText(blob, 'riri-closet-bag.png', 'RIRI’s Closet Bag', whatsappOrderText);
+  };
+
+  const handleDownloadPhoto = async () => {
+    const blob = bagCardBlob || (await renderBagOrderCardBlob(items, grandTotal).catch(() => null));
+    if (!blob) return;
+    downloadImageBlob(blob, 'riri-closet-bag.png');
+    setPhotoStatus('Bag photo saved! Attach it in WhatsApp.');
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/55 backdrop-blur-xs">
@@ -263,9 +322,44 @@ export const BagAndCheckoutDrawer: React.FC<BagAndCheckoutDrawerProps> = ({
                   <span>Total</span>
                   <span className="tabular-nums">{formatNaira(grandTotal)}</span>
                 </div>
-                <p className="text-[11px] text-[#8A737D] pt-1">
-                  Delivery fee & payment details are confirmed directly with RIRI’s Closet on WhatsApp.
+              </div>
+
+              {/* Photo Attachment Controls */}
+              <div className="bg-white rounded-2xl border border-[#F3E4E9] p-3.5 space-y-2">
+                <p className="text-[11px] text-[#6B5A62]">
+                  Send your bag photo directly inside WhatsApp:
                 </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {supportsFileShare && (
+                    <button
+                      type="button"
+                      onClick={handleSharePhoto}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D9467A] hover:bg-[#C13467] text-white text-xs font-semibold transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-3.5 h-3.5" />
+                      <span>Share Photo + Order</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleCopyPhoto}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF8FA] hover:bg-[#FFF0F5] text-[#231A1E] border border-[#F3E4E9] text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-[#D9467A]" />
+                    <span>Copy Photo</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleDownloadPhoto}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFF8FA] hover:bg-[#FFF0F5] text-[#231A1E] border border-[#F3E4E9] text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5 text-[#D9467A]" />
+                    <span>Save Photo</span>
+                  </button>
+                </div>
+                {photoStatus && (
+                  <p className="text-[11px] font-semibold text-emerald-700">{photoStatus}</p>
+                )}
               </div>
             </>
           )}
@@ -278,6 +372,13 @@ export const BagAndCheckoutDrawer: React.FC<BagAndCheckoutDrawerProps> = ({
               href={whatsappOrderUrl}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                if (bagCardBlob) {
+                  copyImageBlobToClipboard(bagCardBlob).then((copied) => {
+                    if (copied) setPhotoStatus('Bag photo copied — paste it into WhatsApp!');
+                  });
+                }
+              }}
               className="w-full min-h-[48px] flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white font-bold text-sm rounded-full shadow-md shadow-[#25D366]/25 transition-all tabular-nums"
             >
               <WhatsAppIcon className="w-4 h-4 fill-white" />

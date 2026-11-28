@@ -12,10 +12,20 @@ import {
   Image as ImageIcon,
   Star,
   Truck,
+  Copy,
+  Share2,
+  Download,
 } from 'lucide-react';
 import { Product, ProductColor } from '../types';
 import { WhatsAppIcon } from './Icons';
-import { formatNaira, getProductWhatsAppUrl } from '../utils/whatsapp';
+import { formatNaira, getProductOrderText, getProductWhatsAppUrl } from '../utils/whatsapp';
+import {
+  canShareFiles,
+  copyImageBlobToClipboard,
+  downloadImageBlob,
+  renderProductOrderCardBlob,
+  shareBlobWithText,
+} from '../utils/shareImage';
 import { OrientedImage } from './OrientedImage';
 
 interface ProductModalProps {
@@ -52,6 +62,9 @@ export const ProductModal: React.FC<ProductModalProps> = ({
   const [viewMode, setViewMode] = useState<'both' | 'single'>('both');
   const [showVideo, setShowVideo] = useState<boolean>(false);
   const [addedToast, setAddedToast] = useState(false);
+  const [orderCardBlob, setOrderCardBlob] = useState<Blob | null>(null);
+  const [photoStatus, setPhotoStatus] = useState<string>('');
+  const supportsFileShare = canShareFiles();
 
   useEffect(() => {
     if (initialColor) setSelectedColor(initialColor);
@@ -63,7 +76,26 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     setShowVideo(Boolean(initialColor?.videoUrl || product?.videoUrl));
     setQuantity(1);
     setAddedToast(false);
+    setPhotoStatus('');
   }, [product, initialColor, initialSize]);
+
+  useEffect(() => {
+    if (!product) {
+      setOrderCardBlob(null);
+      return;
+    }
+    let cancelled = false;
+    renderProductOrderCardBlob(product, selectedColor.image || product.images[0])
+      .then((blob) => {
+        if (!cancelled) setOrderCardBlob(blob);
+      })
+      .catch(() => {
+        if (!cancelled) setOrderCardBlob(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [product, selectedColor]);
 
   useEffect(() => {
     if (!product) return;
@@ -86,6 +118,14 @@ export const ProductModal: React.FC<ProductModalProps> = ({
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
       : 0;
 
+  const orderText = getProductOrderText(
+    product,
+    selectedSize,
+    selectedColor.name,
+    quantity,
+    activeImage
+  );
+
   const directWhatsAppUrl = getProductWhatsAppUrl(
     product,
     selectedSize,
@@ -93,6 +133,26 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     quantity,
     activeImage
   );
+
+  const handleCopyPhoto = async () => {
+    const blob = orderCardBlob || (await renderProductOrderCardBlob(product, activeImage).catch(() => null));
+    if (!blob) return;
+    const copied = await copyImageBlobToClipboard(blob);
+    setPhotoStatus(copied ? 'Photo copied! Paste in WhatsApp chat.' : 'Copy unsupported — tap Save Photo.');
+  };
+
+  const handleSharePhoto = async () => {
+    const blob = orderCardBlob || (await renderProductOrderCardBlob(product, activeImage).catch(() => null));
+    if (!blob) return;
+    await shareBlobWithText(blob, `${product.slug}.png`, product.name, orderText);
+  };
+
+  const handleDownloadPhoto = async () => {
+    const blob = orderCardBlob || (await renderProductOrderCardBlob(product, activeImage).catch(() => null));
+    if (!blob) return;
+    downloadImageBlob(blob, `${product.slug}-riri-closet.png`);
+    setPhotoStatus('Photo saved! Attach it in WhatsApp.');
+  };
 
   const handleAddBagClick = () => {
     onAddToBag(product, selectedColor, selectedSize, quantity);
@@ -462,10 +522,45 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               </ul>
             </div>
 
-            {/* Dispatch Info */}
-            <div className="flex items-center gap-2.5 p-3 rounded-2xl bg-white sm:bg-[#FFF8FA] border border-[#F3E4E9] text-xs text-[#6B5A62]">
-              <Truck className="w-4 h-4 text-[#D9467A] shrink-0" />
-              <span>All orders are confirmed & dispatched via WhatsApp from Ekiti, Nigeria</span>
+            {/* Dispatch & Photo Attachment Helper */}
+            <div className="p-3.5 rounded-2xl bg-white sm:bg-[#FFF8FA] border border-[#F3E4E9] space-y-2.5">
+              <div className="flex items-center gap-2.5 text-xs text-[#6B5A62]">
+                <Truck className="w-4 h-4 text-[#D9467A] shrink-0" />
+                <span>Send this photo directly in WhatsApp (tap Copy or Share Photo):</span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {supportsFileShare && (
+                  <button
+                    type="button"
+                    onClick={handleSharePhoto}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#D9467A] hover:bg-[#C13467] text-white text-xs font-semibold transition-colors cursor-pointer"
+                  >
+                    <Share2 className="w-3.5 h-3.5" />
+                    <span>Share Photo + Order</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCopyPhoto}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#FFF0F5] text-[#231A1E] border border-[#F3E4E9] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Copy className="w-3.5 h-3.5 text-[#D9467A]" />
+                  <span>Copy Photo</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadPhoto}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-[#FFF0F5] text-[#231A1E] border border-[#F3E4E9] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5 text-[#D9467A]" />
+                  <span>Save Photo</span>
+                </button>
+              </div>
+
+              {photoStatus && (
+                <p className="text-[11px] font-semibold text-emerald-700">{photoStatus}</p>
+              )}
             </div>
           </div>
         </div>
@@ -496,11 +591,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({
             </button>
           </div>
 
-          {/* Primary WhatsApp Order CTA */}
+          {/* Primary WhatsApp Order CTA (auto-copies photo when supported) */}
           <a
             href={directWhatsAppUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              if (orderCardBlob) {
+                copyImageBlobToClipboard(orderCardBlob).then((copied) => {
+                  if (copied) setPhotoStatus('Photo copied — paste it into WhatsApp!');
+                });
+              }
+            }}
             className="flex-1 min-h-[44px] flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1EBE5D] active:scale-[0.99] text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-md shadow-[#25D366]/25 transition-all whitespace-nowrap"
           >
             <WhatsAppIcon className="w-4 h-4 fill-white shrink-0" />

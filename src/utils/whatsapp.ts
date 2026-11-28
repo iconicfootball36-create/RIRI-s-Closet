@@ -17,7 +17,8 @@ export function getAbsoluteAssetUrl(assetPath: string): string {
     return assetPath;
   }
 
-  return new URL(assetPath, window.location.origin).toString();
+  const origin = window.location.origin.replace('://ais-dev-', '://ais-pre-');
+  return new URL(assetPath, origin).toString();
 }
 
 function formatProductImageLines(product: Product, fallbackImage: string): string {
@@ -27,6 +28,28 @@ function formatProductImageLines(product: Product, fallbackImage: string): strin
       .join('\n');
   }
   return `Product image: ${getAbsoluteAssetUrl(fallbackImage)}`;
+}
+
+export function getProductOrderText(
+  product: Product,
+  selectedSize: string,
+  selectedColorName: string,
+  quantity: number = 1,
+  imageUrl: string = product.images[0]
+): string {
+  const priceFormatted = formatNaira(product.price * quantity);
+  const qtyText = quantity > 1 ? `\nQuantity: ${quantity}` : '';
+  const imageLines = formatProductImageLines(product, imageUrl);
+
+  return `Hello RIRI’s Closet, I would like to order:
+
+Product: ${product.name}
+Price: ${priceFormatted}${qtyText}
+Size: ${selectedSize}
+Color: ${selectedColorName}
+${imageLines}
+
+Please let me know if it is available and share payment / delivery details. Thank you!`;
 }
 
 /**
@@ -39,33 +62,23 @@ export function getProductWhatsAppUrl(
   quantity: number = 1,
   imageUrl: string = product.images[0]
 ): string {
-  const priceFormatted = formatNaira(product.price * quantity);
-  const qtyText = quantity > 1 ? `\nQuantity: ${quantity}` : '';
-  const imageLines = formatProductImageLines(product, imageUrl);
-
-  const message = `Hello RIRI’s Closet, I would like to order:
-
-Product: ${product.name}
-Price: ${priceFormatted}${qtyText}
-Size: ${selectedSize}
-Color: ${selectedColorName}
-${imageLines}
-
-Please let me know if it is available and share payment / delivery details. Thank you!`;
-
+  const message = getProductOrderText(
+    product,
+    selectedSize,
+    selectedColorName,
+    quantity,
+    imageUrl
+  );
   return `https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-/**
- * Builds WhatsApp message for multi-item order (WhatsApp Bag)
- */
-export function getMultiItemWhatsAppUrl(
+export function getMultiItemOrderText(
   items: OrderItem[],
   promoCode?: string,
   discountAmount: number = 0
 ): string {
   if (items.length === 0) {
-    return `https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent("Hello RIRI’s Closet, I would like to make an inquiry about your available shorts.")}`;
+    return 'Hello RIRI’s Closet, I would like to make an inquiry about your available shorts.';
   }
 
   const itemsList = items
@@ -89,14 +102,24 @@ export function getMultiItemWhatsAppUrl(
       ? `\nSubtotal: ${formatNaira(subtotal)}\nPromo (${promoCode}): -${formatNaira(discountAmount)}`
       : '';
 
-  const message = `Hello RIRI’s Closet, I would like to place an order for the following items:
+  return `Hello RIRI’s Closet, I would like to place an order for the following items:
 
 ${itemsList}
 ${promoLine}
 *Total Amount: ${formatNaira(finalTotal)}*
 
 Please confirm availability and share payment / delivery details. Thank you!`;
+}
 
+/**
+ * Builds WhatsApp message for multi-item order (WhatsApp Bag)
+ */
+export function getMultiItemWhatsAppUrl(
+  items: OrderItem[],
+  promoCode?: string,
+  discountAmount: number = 0
+): string {
+  const message = getMultiItemOrderText(items, promoCode, discountAmount);
   return `https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
