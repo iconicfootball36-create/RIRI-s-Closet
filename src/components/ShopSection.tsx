@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { Search, X } from 'lucide-react';
 import { Product, ProductColor, StyleCollection } from '../types';
 import { PRODUCTS, STYLE_COLLECTIONS } from '../data/products';
 import { ProductCard } from './ProductCard';
 import { OrientedImage } from './OrientedImage';
 
 interface ShopSectionProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
   onSelectProduct: (product: Product, selectedColor?: ProductColor, selectedSize?: string) => void;
   onQuickAdd: (product: Product, selectedColor: ProductColor, selectedSize: string) => void;
   wishlistIds: string[];
@@ -30,6 +31,8 @@ const FILTER_CHIPS: FilterChip[] = [
 ];
 
 export const ShopSection: React.FC<ShopSectionProps> = ({
+  searchQuery,
+  onSearchChange,
   onSelectProduct,
   onQuickAdd,
   wishlistIds,
@@ -37,7 +40,6 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
 }) => {
   const [selectedStyle, setSelectedStyle] = useState<StyleCollection>('All');
   const [selectedCategory, setSelectedCategory] = useState<FilterKey>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
 
   const matchesFilter = (product: Product, filter: FilterKey) => {
     switch (filter) {
@@ -98,44 +100,15 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
   const resetAllFilters = () => {
     setSelectedStyle('All');
     setSelectedCategory('All');
-    setSearchQuery('');
+    onSearchChange('');
   };
 
   const hasActiveFilter =
     selectedStyle !== 'All' || selectedCategory !== 'All' || searchQuery.trim() !== '';
 
   return (
-    <section id="shop" className="py-6 sm:py-10 bg-[#FFF8FA]">
+    <section id="shop" className="py-4 sm:py-8 bg-[#FFF8FA]">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-6 sm:space-y-8">
-        {/* Search Bar */}
-        <div className="relative" role="search">
-          <Search className="w-4 h-4 text-[#9D8590] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="text"
-            inputMode="search"
-            aria-label="Search shorts by name or category"
-            placeholder="Search by name or category (e.g. Denim Shorts, Lounge, Roxy, Bratz)..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape' && searchQuery) {
-                setSearchQuery('');
-              }
-            }}
-            className="w-full bg-white border border-[#F3E4E9] rounded-full pl-11 pr-10 py-3 text-sm text-[#231A1E] placeholder-[#9D8590] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#D9467A]/40 focus:border-[#D9467A] transition-all"
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              onClick={() => setSearchQuery('')}
-              aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#9D8590] hover:text-[#231A1E] cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
-
         {/* Shop by Style Story Strip (mirrors mobile app reference) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">

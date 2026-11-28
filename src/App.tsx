@@ -77,6 +77,7 @@ export default function App() {
   const [isSavedOpen, setIsSavedOpen] = useState(false);
   const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const [activeNavTab, setActiveNavTab] = useState<'home' | 'shop'>('home');
+  const [searchQuery, setSearchQuery] = useState('');
   const [toastProductName, setToastProductName] = useState<string | null>(null);
   const [showSplash, setShowSplash] = useState(true);
 
@@ -195,6 +196,9 @@ export default function App() {
       <Navbar
         bagCount={totalBagItemCount}
         wishlistCount={savedProducts.length}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={scrollToShop}
         onOpenBag={() => setIsBagOpen(true)}
         onOpenSaved={openSavedModal}
       />
@@ -204,6 +208,8 @@ export default function App() {
         <Hero onShopClick={scrollToShop} />
 
         <ShopSection
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
           onSelectProduct={handleSelectProduct}
           onQuickAdd={handleQuickAdd}
           wishlistIds={wishlistIds}
