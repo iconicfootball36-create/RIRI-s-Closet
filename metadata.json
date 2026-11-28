@@ -1,0 +1,8 @@
+{
+  "name": "RIRI’s Closet",
+  "description": "Shop stylish lounge shorts and panty shorts from RIRI’s Closet. Available in different colors and all sizes. Order easily through WhatsApp.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
