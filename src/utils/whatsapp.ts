@@ -1,7 +1,7 @@
 import { Product, OrderItem } from '../types';
 
-export const WHATSAPP_PHONE_NUMBER = '2349139290032';
-export const WHATSAPP_DISPLAY_NUMBER = '09139290032';
+export const WHATSAPP_PHONE_NUMBER = '2349057914931';
+export const WHATSAPP_DISPLAY_NUMBER = '+2349057914931';
 export const TIKTOK_URL = 'https://www.tiktok.com/@favling001?_r=1&_t=ZS-98zj91FxIbU';
 export const BRAND_LOCATION = 'Ekiti, Nigeria';
 

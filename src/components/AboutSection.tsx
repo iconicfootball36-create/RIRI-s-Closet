@@ -2,7 +2,7 @@ import React from 'react';
 import { MapPin, Sparkles, Phone, MessageCircle } from 'lucide-react';
 import { Logo } from './Logo';
 import { WhatsAppIcon, TikTokIcon } from './Icons';
-import { WHATSAPP_DISPLAY_NUMBER, TIKTOK_URL, BRAND_LOCATION } from '../utils/whatsapp';
+import { WHATSAPP_PHONE_NUMBER, WHATSAPP_DISPLAY_NUMBER, TIKTOK_URL, BRAND_LOCATION } from '../utils/whatsapp';
 
 export const AboutSection: React.FC = () => {
   return (
@@ -67,7 +67,7 @@ export const AboutSection: React.FC = () => {
             {/* Quick Action Links */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <a
-                href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+                href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                   'Hello RIRI’s Closet, I would like to make an inquiry.'
                 )}`}
                 target="_blank"

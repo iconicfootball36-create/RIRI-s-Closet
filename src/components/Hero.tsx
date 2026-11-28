@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowRight, Volume2, VolumeX, Play, Pause, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
-import { formatNaira } from '../utils/whatsapp';
+import { formatNaira, WHATSAPP_PHONE_NUMBER } from '../utils/whatsapp';
 
 interface HeroProps {
   onShopClick: () => void;
@@ -104,7 +104,7 @@ export const Hero: React.FC<HeroProps> = ({ onShopClick }) => {
           </div>
 
           <a
-            href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+            href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
               'Hello RIRI’s Closet, I would like to place an order from your shorts collection!'
             )}`}
             target="_blank"
@@ -148,7 +148,7 @@ export const Hero: React.FC<HeroProps> = ({ onShopClick }) => {
                   </button>
 
                   <a
-                    href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+                    href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                       'Hello RIRI’s Closet, I would like to order shorts!'
                     )}`}
                     target="_blank"

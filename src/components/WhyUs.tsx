@@ -1,6 +1,7 @@
 import React from 'react';
 import { Palette, Layers, MessageSquare, CreditCard, Sparkles } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
+import { WHATSAPP_DISPLAY_NUMBER } from '../utils/whatsapp';
 
 export const WhyUs: React.FC = () => {
   const benefits = [
@@ -20,7 +21,7 @@ export const WhyUs: React.FC = () => {
       icon: MessageSquare,
       title: 'Easy WhatsApp Ordering',
       description:
-        'Order directly via chat on 09139290032. Fast, friendly customer service with zero complicated checkout forms.',
+        `Order directly via chat on ${WHATSAPP_DISPLAY_NUMBER}. Fast, friendly customer service with zero complicated checkout forms.`,
     },
     {
       icon: CreditCard,

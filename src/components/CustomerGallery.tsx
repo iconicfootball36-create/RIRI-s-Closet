@@ -3,6 +3,7 @@ import { Play, X } from 'lucide-react';
 import { CUSTOMER_SHOWCASE } from '../data/reviews';
 import { CustomerReview } from '../types';
 import { WhatsAppIcon } from './Icons';
+import { WHATSAPP_PHONE_NUMBER } from '../utils/whatsapp';
 
 const LazyGalleryVideo: React.FC<{ item: CustomerReview }> = ({ item }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -148,7 +149,7 @@ export const CustomerGallery: React.FC = () => {
                 {activeMedia.caption}
               </h4>
               <a
-                href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+                href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                   `Hello RIRI’s Closet, I saw "${activeMedia.caption}" in your lookbook and would like to order one!`
                 )}`}
                 target="_blank"

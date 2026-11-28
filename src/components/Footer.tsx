@@ -1,7 +1,8 @@
 import React from 'react';
-import { MapPin, Heart } from 'lucide-react';
+import { MapPin, Heart, Phone } from 'lucide-react';
 import { WhatsAppIcon, TikTokIcon } from './Icons';
 import {
+  WHATSAPP_PHONE_NUMBER,
   WHATSAPP_DISPLAY_NUMBER,
   TIKTOK_URL,
   BRAND_LOCATION,
@@ -31,7 +32,7 @@ export const Footer: React.FC = () => {
 
             <div className="pt-1 flex items-center gap-2.5">
               <a
-                href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+                href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                   'Hello RIRI’s Closet!'
                 )}`}
                 target="_blank"
@@ -92,14 +93,23 @@ export const Footer: React.FC = () => {
               <div className="flex items-center gap-2">
                 <WhatsAppIcon className="w-4 h-4 fill-[#25D366] shrink-0" />
                 <a
-                  href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+                  href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                     'Hello RIRI’s Closet!'
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white underline-offset-2 hover:underline tabular-nums"
                 >
-                  {WHATSAPP_DISPLAY_NUMBER}
+                  WhatsApp: {WHATSAPP_DISPLAY_NUMBER}
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#F48FB1] shrink-0" />
+                <a
+                  href={`tel:${WHATSAPP_DISPLAY_NUMBER}`}
+                  className="hover:text-white underline-offset-2 hover:underline tabular-nums"
+                >
+                  Call: {WHATSAPP_DISPLAY_NUMBER}
                 </a>
               </div>
               <p className="text-[11px] text-[#B39CA6] pt-1">

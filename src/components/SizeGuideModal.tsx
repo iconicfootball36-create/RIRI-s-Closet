@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Check, HelpCircle } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
+import { WHATSAPP_PHONE_NUMBER } from '../utils/whatsapp';
 
 interface SizeGuideModalProps {
   isOpen: boolean;
@@ -113,7 +114,7 @@ export const SizeGuideModal: React.FC<SizeGuideModalProps> = ({ isOpen, onClose 
           </div>
 
           <a
-            href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+            href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
               'Hello RIRI’s Closet, I would like some advice on picking the right shorts size!'
             )}`}
             target="_blank"

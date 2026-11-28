@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
+import { WHATSAPP_PHONE_NUMBER } from '../utils/whatsapp';
 
 interface NavbarProps {
   bagCount: number;
@@ -69,7 +70,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             Lookbook
           </button>
           <a
-            href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+            href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
               'Hello RIRI’s Closet, I would like to place an order!'
             )}`}
             target="_blank"
@@ -116,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Primary WhatsApp CTA (Desktop) */}
           <a
-            href={`https://wa.me/2349139290032?text=${encodeURIComponent(
+            href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
               "Hello RIRI’s Closet, I'm browsing your store and would like to order shorts!"
             )}`}
             target="_blank"
