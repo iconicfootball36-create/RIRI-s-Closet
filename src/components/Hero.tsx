@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Volume2, VolumeX, Play, Pause, MapPin } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ArrowRight, MapPin } from 'lucide-react';
 import { WhatsAppIcon } from './Icons';
 import { formatNaira, WHATSAPP_PHONE_NUMBER } from '../utils/whatsapp';
 
@@ -34,22 +34,7 @@ const CAMPAIGN_SLIDES = [
 
 export const Hero: React.FC<HeroProps> = ({ onShopClick }) => {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
   const [videoError, setVideoError] = useState(false);
-  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  useEffect(() => {
-    const loadVideo = () => setShouldLoadVideo(true);
-    const idleWindow = window.requestIdleCallback?.(loadVideo, { timeout: 1500 });
-    const fallbackTimer = idleWindow === undefined ? window.setTimeout(loadVideo, 900) : undefined;
-
-    return () => {
-      if (idleWindow !== undefined) window.cancelIdleCallback?.(idleWindow);
-      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
-    };
-  }, []);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -57,32 +42,6 @@ export const Hero: React.FC<HeroProps> = ({ onShopClick }) => {
     }, 5500);
     return () => window.clearInterval(timer);
   }, []);
-
-  const togglePlay = () => {
-    if (!shouldLoadVideo) {
-      setShouldLoadVideo(true);
-      setIsPlaying(true);
-      return;
-    }
-    if (!videoRef.current) return;
-    if (isPlaying) {
-      videoRef.current.pause();
-      setIsPlaying(false);
-    } else {
-      videoRef.current.play();
-      setIsPlaying(true);
-    }
-  };
-
-  const toggleMute = () => {
-    if (!shouldLoadVideo) {
-      setShouldLoadVideo(true);
-      return;
-    }
-    if (!videoRef.current) return;
-    videoRef.current.muted = !isMuted;
-    setIsMuted(!isMuted);
-  };
 
   const slide = CAMPAIGN_SLIDES[activeSlide];
 
@@ -116,155 +75,102 @@ export const Hero: React.FC<HeroProps> = ({ onShopClick }) => {
           </a>
         </div>
 
-        {/* Main Hero Grid: Rose Campaign Card + Mannequin Video Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
-          {/* Left: Lush Rose-Pink Campaign Card (mirrors video's signature pink banner) */}
-          <div className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F25C8E] via-[#DE3E77] to-[#B8285C] text-white p-5 sm:p-8 flex flex-col justify-between shadow-lg shadow-[#D9467A]/15 min-h-[220px] sm:min-h-[340px]">
-            {/* Subtle warm highlight orb */}
-            <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/15 blur-2xl pointer-events-none" />
+        {/* Full-Width Rose Campaign Card with Ambient Video Background */}
+        <div className="relative overflow-hidden rounded-3xl bg-[#231A1E] text-white p-5 sm:p-8 lg:p-10 flex flex-col justify-between shadow-lg shadow-[#D9467A]/15 min-h-[240px] sm:min-h-[340px]">
+          {!videoError && (
+            <video
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster={slide.previewImage}
+              onError={() => setVideoError(true)}
+              aria-hidden="true"
+              className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02] pointer-events-none"
+            >
+              <source src="/mannequin.mp4" type="video/mp4" />
+            </video>
+          )}
 
-            <div className="relative z-10 flex items-center justify-between gap-4 h-full">
-              <div className="flex-1 space-y-2.5 sm:space-y-4 max-w-md">
-                <p className="text-[10px] sm:text-xs font-semibold tracking-widest uppercase text-white/85">
-                  {slide.eyebrow}
-                </p>
+          {/* High-contrast Rose & Charcoal Gradient Overlay */}
+          <div
+            className={`absolute inset-0 pointer-events-none transition-colors duration-500 ${
+              activeSlide === 2
+                ? 'bg-gradient-to-br from-[#231A1E]/80 via-[#B8285C]/70 to-[#231A1E]/80'
+                : 'bg-gradient-to-br from-[#E6407A]/85 via-[#C42B63]/78 to-[#231A1E]/80'
+            }`}
+          />
 
-                <h2 className="font-serif text-2xl sm:text-4xl font-bold leading-tight text-balance">
-                  {slide.title}
-                </h2>
+          <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-white/15 blur-2xl pointer-events-none" />
 
-                <p className="text-xs sm:text-sm text-white/90 leading-relaxed line-clamp-3 sm:line-clamp-none">
-                  {slide.subtitle}
-                </p>
+          <div className="relative z-10 flex items-center justify-between gap-4 sm:gap-8 h-full">
+            <div className="flex-1 space-y-2.5 sm:space-y-4 max-w-xl">
+              <p className="text-[10px] sm:text-xs font-semibold tracking-widest uppercase text-white/90">
+                {slide.eyebrow}
+              </p>
 
-                <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                  <button
-                    type="button"
-                    onClick={onShopClick}
-                    className="inline-flex items-center gap-2 bg-white text-[#231A1E] hover:bg-[#FFF0F5] text-xs sm:text-sm font-bold px-5 py-2.5 sm:py-3 rounded-full transition-colors shadow-sm cursor-pointer whitespace-nowrap"
-                  >
-                    <span>{slide.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 text-[#D9467A]" />
-                  </button>
+              <h2 className="font-serif text-2xl sm:text-4xl lg:text-[2.65rem] font-bold leading-tight text-balance drop-shadow-xs">
+                {slide.title}
+              </h2>
 
-                  <a
-                    href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
-                      'Hello RIRI’s Closet, I would like to order shorts!'
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hidden sm:inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-xs text-white text-xs sm:text-sm font-semibold px-4 py-2.5 sm:py-3 rounded-full border border-white/25 transition-colors whitespace-nowrap"
-                  >
-                    <WhatsAppIcon className="w-4 h-4 fill-white" />
-                    <span>Order on WhatsApp</span>
-                  </a>
-                </div>
-              </div>
+              <p className="text-xs sm:text-sm lg:text-base text-white/95 leading-relaxed line-clamp-3 sm:line-clamp-none max-w-lg">
+                {slide.subtitle}
+              </p>
 
-              {/* Mobile Campaign Visual Cutout inside Pink Banner */}
-              <div className="w-28 h-36 sm:w-40 sm:h-52 lg:hidden shrink-0 rounded-2xl overflow-hidden border-2 border-white/30 shadow-lg bg-white/10">
-                <img
-                  src={slide.previewImage}
-                  alt={slide.title}
-                  className="w-full h-full object-cover"
-                  referrerPolicy="no-referrer"
-                />
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={onShopClick}
+                  className="inline-flex items-center gap-2 bg-white text-[#231A1E] hover:bg-[#FFF0F5] text-xs sm:text-sm font-bold px-5 py-2.5 sm:py-3 rounded-full transition-colors shadow-sm cursor-pointer whitespace-nowrap"
+                >
+                  <span>{slide.ctaLabel}</span>
+                  <ArrowRight className="w-4 h-4 text-[#D9467A]" />
+                </button>
+
+                <a
+                  href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
+                    'Hello RIRI’s Closet, I would like to order shorts!'
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 backdrop-blur-xs text-white text-xs sm:text-sm font-semibold px-4 py-2.5 sm:py-3 rounded-full border border-white/30 transition-colors whitespace-nowrap"
+                >
+                  <WhatsAppIcon className="w-4 h-4 fill-white" />
+                  <span>Order on WhatsApp</span>
+                </a>
               </div>
             </div>
 
-            {/* Carousel Indicators + Price Summary */}
-            <div className="relative z-10 flex items-center justify-between pt-5 mt-2 border-t border-white/15">
-              <div className="flex items-center gap-1.5">
-                {CAMPAIGN_SLIDES.map((item, idx) => (
-                  <button
-                    key={item.title}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`View slide ${idx + 1}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      activeSlide === idx ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
-                All Sizes · {formatNaira(2500)} – {formatNaira(5000)}
-              </span>
-            </div>
-          </div>
-
-          {/* Right: Live 360° Mannequin Showcase Video */}
-          <div className="lg:col-span-5 relative rounded-3xl overflow-hidden bg-[#231A1E] border border-[#F3E4E9] shadow-md aspect-[16/10] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[340px]">
-            {!videoError ? (
-              <video
-                ref={videoRef}
-                autoPlay={shouldLoadVideo}
-                muted={isMuted}
-                loop
-                playsInline
-                preload="auto"
-                poster="/shorts/short10.jpg"
-                onError={() => setVideoError(true)}
-                className="w-full h-full object-cover"
-                aria-label="RIRI’s Closet shorts mannequin video presentation"
-              >
-                {shouldLoadVideo && <source src="/mannequin.mp4" type="video/mp4" />}
-              </video>
-            ) : (
+            {/* Visual Cutout inside Campaign Banner */}
+            <div className="w-24 h-32 sm:w-40 sm:h-52 lg:w-48 lg:h-60 shrink-0 rounded-2xl overflow-hidden border-2 border-white/35 shadow-lg bg-white/10">
               <img
-                src="/shorts/short10.jpg"
-                alt="RIRI's Closet Showcase"
+                src={slide.previewImage}
+                alt={slide.title}
                 className="w-full h-full object-cover"
                 referrerPolicy="no-referrer"
               />
-            )}
-
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none" />
-
-            {/* Top Controls */}
-            <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-white/90 bg-black/45 backdrop-blur-xs px-3 py-1 rounded-full">
-                Mannequin 360°
-              </span>
-
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-xs text-white transition-colors cursor-pointer"
-                  aria-label={isMuted ? 'Unmute video' : 'Mute video'}
-                >
-                  {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={togglePlay}
-                  className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-full bg-black/50 hover:bg-black/75 backdrop-blur-xs text-white transition-colors cursor-pointer"
-                  aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                >
-                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                </button>
-              </div>
             </div>
+          </div>
 
-            {/* Bottom Caption */}
-            <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-3">
-              <div className="text-white">
-                <p className="font-serif text-base sm:text-lg font-bold leading-tight">
-                  Denim, Lounge & Panty Shorts
-                </p>
-                <p className="text-[11px] text-white/80 tabular-nums">
-                  Ready to ship · Order via WhatsApp
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onShopClick}
-                className="bg-white/95 hover:bg-white text-[#231A1E] text-xs font-bold px-3.5 py-2 rounded-full transition-colors shrink-0 cursor-pointer"
-              >
-                View All
-              </button>
+          {/* Carousel Indicators + Price Summary */}
+          <div className="relative z-10 flex items-center justify-between pt-5 mt-3 border-t border-white/15">
+            <div className="flex items-center gap-1.5">
+              {CAMPAIGN_SLIDES.map((item, idx) => (
+                <button
+                  key={item.title}
+                  type="button"
+                  onClick={() => setActiveSlide(idx)}
+                  aria-label={`View slide ${idx + 1}`}
+                  className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                    activeSlide === idx ? 'w-6 bg-white' : 'w-2 bg-white/40 hover:bg-white/70'
+                  }`}
+                />
+              ))}
             </div>
+            <span className="text-[11px] sm:text-xs font-semibold text-white/90 tabular-nums">
+              All Sizes · {formatNaira(2500)} – {formatNaira(5000)}
+            </span>
           </div>
         </div>
       </div>
