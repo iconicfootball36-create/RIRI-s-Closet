@@ -108,13 +108,20 @@ export const ShopSection: React.FC<ShopSectionProps> = ({
     <section id="shop" className="py-6 sm:py-10 bg-[#FFF8FA]">
       <div className="container mx-auto px-4 sm:px-6 max-w-6xl space-y-6 sm:space-y-8">
         {/* Search Bar */}
-        <div className="relative">
+        <div className="relative" role="search">
           <Search className="w-4 h-4 text-[#9D8590] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
-            placeholder="Search denim, Bratz, Hello Kitty, lounge, Roxy, Juicy..."
+            inputMode="search"
+            aria-label="Search shorts by name or category"
+            placeholder="Search by name or category (e.g. Denim Shorts, Lounge, Roxy, Bratz)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && searchQuery) {
+                setSearchQuery('');
+              }
+            }}
             className="w-full bg-white border border-[#F3E4E9] rounded-full pl-11 pr-10 py-3 text-sm text-[#231A1E] placeholder-[#9D8590] shadow-2xs focus:outline-none focus:ring-2 focus:ring-[#D9467A]/40 focus:border-[#D9467A] transition-all"
           />
           {searchQuery && (
